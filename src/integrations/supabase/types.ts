@@ -1646,6 +1646,7 @@ export type Database = {
           description: string
           ended_at: string | null
           id: string
+          related_session_id: string | null
           requested_hours: number
           review_note: string | null
           reviewed_at: string | null
@@ -1668,6 +1669,7 @@ export type Database = {
           description: string
           ended_at?: string | null
           id?: string
+          related_session_id?: string | null
           requested_hours: number
           review_note?: string | null
           reviewed_at?: string | null
@@ -1690,6 +1692,7 @@ export type Database = {
           description?: string
           ended_at?: string | null
           id?: string
+          related_session_id?: string | null
           requested_hours?: number
           review_note?: string | null
           reviewed_at?: string | null
@@ -1705,6 +1708,13 @@ export type Database = {
           verified_learners?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "volunteer_contributions_related_session_id_fkey"
+            columns: ["related_session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "volunteer_contributions_source_session_id_fkey"
             columns: ["source_session_id"]

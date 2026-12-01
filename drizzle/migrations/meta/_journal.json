@@ -8,6 +8,13 @@
       "when": 1794643614949,
       "tag": "0000_add_volunteer_impact_and_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796110229688,
+      "tag": "0001_link_preparation_credit_to_completed_session",
+      "breakpoints": true
     }
   ]
 }
