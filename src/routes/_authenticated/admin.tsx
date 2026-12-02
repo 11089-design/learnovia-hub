@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { ImpactReviewQueue } from "@/components/impact/ImpactReviewQueue";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin — Learnova" }] }),
@@ -161,6 +162,7 @@ function AdminPage() {
             })}
           </ul>
         )}
+        <ImpactReviewQueue />
       </main>
     </div>
   );

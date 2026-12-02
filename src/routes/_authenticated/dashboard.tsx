@@ -15,6 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge as UIBadge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
+import { ImpactCertificates } from "@/components/impact/ImpactCertificates";
 
 type Profile = {
   id: string;
@@ -318,6 +319,7 @@ function DashboardPage() {
             )}
           </Card>
         </div>
+        <ImpactCertificates userId={profile.id} />
       </main>
     </div>
   );

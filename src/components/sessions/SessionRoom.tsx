@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import {
   Send, Pin, Trash2, Hand, Smile, Plus, Upload, Download, X, Loader2,
-  Sparkles, Lock, Unlock, Eye, EyeOff, Radio, FileText, Users as UsersIcon,
-  ListChecks, ArrowLeft, MessageSquare, Video, NotebookPen, Wand2, Palette,
+  Lock, Unlock, Eye, EyeOff, Radio, FileText, Users as UsersIcon,
+  ListChecks, ArrowLeft, MessageSquare, Video, NotebookPen, Palette,
   MicOff, UserX, Star, Clock, VenetianMask, DoorOpen, Check,
 } from "lucide-react";
 import { format, formatDistanceToNow, formatDistanceStrict } from "date-fns";
@@ -19,24 +18,26 @@ import { RoomWelcomeDialog } from "@/components/sessions/RoomWelcomeDialog";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 import { LiveVideoRoom } from "./LiveVideoRoom";
 import { ExitReflection } from "./ExitReflection";
 import { Whiteboard } from "./Whiteboard";
-import { LiveCaptions } from "./LiveCaptions";
 
 import { AgendaBar, type AgendaItem } from "./AgendaBar";
 import { WaitingRoomPanel } from "./WaitingRoomPanel";
 import { BreakoutsPanel } from "./BreakoutsPanel";
 
-import { generateSessionSummary } from "@/lib/sessions.functions";
 import { EmojiStickerPicker } from "@/components/chat/EmojiStickerPicker";
 import { MessageContent } from "@/components/chat/MessageContent";
 import { MessageReactions } from "@/components/chat/MessageReactions";
 import { checkProfanity, autoReportMessage } from "@/lib/profanity";
 import { toStickerMessage } from "@/lib/stickers";
 
-const REACTIONS = ["🔥", "💡", "👍", "😵", "❓", "🎉"];
+const REACTIONS = ["🔥", "💡", "👍", "❤️", "😵", "❓", "🎉"];
 
 type Session = {
   id: string;
@@ -91,6 +92,8 @@ export function SessionRoom({
   const isTutor = session.tutor_id === currentUserId;
   const [lowBandwidth, setLowBandwidth] = useState(false);
   const [reflectOpen, setReflectOpen] = useState(false);
+  const [finishOpen, setFinishOpen] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const [activeBreakoutId, setActiveBreakoutId] = useState<string | null>(null);
   const [extras, setExtras] = useState<SessionExtras>({
     agenda: [],
@@ -102,9 +105,7 @@ export function SessionRoom({
   });
   const [useAnon, setUseAnon] = useState(false);
   const [anonName, setAnonName] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<
-    "video" | "chat" | "notes" | "board" | "resources" | "polls" | "people" | "breakouts" | "summary"
-  >("video");
+  const [activeTab, setActiveTab] = useState<"chat" | "notes" | "board" | "resources" | "polls" | "people" | "breakouts">("chat");
 
   // Load session extras (agenda/spotlight/started_at/allow_anonymous/locked/focus)
   useEffect(() => {
@@ -153,9 +154,11 @@ export function SessionRoom({
 
   const leave = () => { if (isTutor) navigate({ to: "/dashboard" }); else setReflectOpen(true); };
 
-  // Auto-join as student, and mark left_at on unmount so attendance duration is tracked
+  // Mark the student's first room arrival and leave time so only learners who joined
+  // after the host started teaching count toward a reviewed session contribution.
   useEffect(() => {
     if (isTutor) return;
+    const joinedAt = new Date().toISOString();
     supabase
       .from("session_participants")
       .upsert(
@@ -163,6 +166,7 @@ export function SessionRoom({
           session_id: session.id,
           user_id: currentUserId,
           role: "student",
+          joined_at: joinedAt,
           anonymous_name: useAnon ? anonName : null,
           left_at: null,
         },
@@ -181,6 +185,12 @@ export function SessionRoom({
       window.removeEventListener("beforeunload", onBeforeUnload);
       onBeforeUnload();
     };
+  }, [isTutor, session.id, currentUserId]);
+
+  useEffect(() => {
+    if (isTutor) return;
+    void supabase.from("session_participants").update({ anonymous_name: useAnon ? anonName : null })
+      .eq("session_id", session.id).eq("user_id", currentUserId);
   }, [isTutor, session.id, currentUserId, useAnon, anonName]);
 
   // Enforce being kicked out if tutor marked me as removed
@@ -235,9 +245,36 @@ export function SessionRoom({
     });
   };
 
+  const finishSession = async () => {
+    setFinishing(true);
+    const { error } = await supabase.rpc("finish_teaching_session", { _session_id: session.id });
+    setFinishing(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setFinishOpen(false);
+    toast.success("Class completed. Teaching hours have been sent for review.");
+    navigate({ to: "/dashboard" });
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <RoomWelcomeDialog />
+      <AlertDialog open={finishOpen} onOpenChange={setFinishOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Finish this class?</AlertDialogTitle>
+            <AlertDialogDescription>Learnova will close the room and send the time recorded by the class clock for review. It will count toward impact awards only after approval.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={finishing}>Keep teaching</AlertDialogCancel>
+            <AlertDialogAction disabled={finishing} onClick={(event) => { event.preventDefault(); void finishSession(); }}>
+              {finishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Finish and submit
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -290,6 +327,11 @@ export function SessionRoom({
                 </label>
               </>
             )}
+            {isTutor && extras.started_at && session.status !== "ended" && (
+              <Button size="sm" variant="outline" className="rounded-full" onClick={() => setFinishOpen(true)}>
+                <Check className="mr-1 h-3.5 w-3.5" /> Finish class
+              </Button>
+            )}
             <Button size="sm" variant="destructive" className="rounded-full" onClick={leave}>
               <DoorOpen className="mr-1 h-3.5 w-3.5" /> Leave
             </Button>
@@ -329,8 +371,7 @@ export function SessionRoom({
         {/* Right: tabs panel */}
         <div className="rounded-2xl border border-border/60 bg-card lg:h-[calc(100vh-6rem)] lg:sticky lg:top-20">
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="flex h-full flex-col">
-            <TabsList className="m-3 grid grid-cols-8 rounded-full">
-              <TabsTrigger value="video" className="rounded-full" title="Intel"><Sparkles className="h-4 w-4" /></TabsTrigger>
+            <TabsList className="m-3 grid grid-cols-7 rounded-full">
               <TabsTrigger value="chat" className="rounded-full" title="Chat"><MessageSquare className="h-4 w-4" /></TabsTrigger>
               <TabsTrigger value="notes" className="rounded-full" title="Notes"><NotebookPen className="h-4 w-4" /></TabsTrigger>
               <TabsTrigger value="board" className="rounded-full" title="Whiteboard"><Palette className="h-4 w-4" /></TabsTrigger>
@@ -339,17 +380,6 @@ export function SessionRoom({
               <TabsTrigger value="people" className="rounded-full" title="People"><UsersIcon className="h-4 w-4" /></TabsTrigger>
               <TabsTrigger value="breakouts" className="rounded-full" title="Breakouts"><DoorOpen className="h-4 w-4" /></TabsTrigger>
             </TabsList>
-
-            <TabsContent value="video" className="flex flex-1 flex-col gap-3 overflow-hidden px-4 pb-4">
-              <div className="min-h-[180px] flex-1 overflow-hidden">
-                <LiveCaptions
-                  sessionId={session.id}
-                />
-              </div>
-              <div className="min-h-[200px] flex-1 overflow-hidden">
-                <SummaryPanel sessionId={session.id} isTutor={isTutor} />
-              </div>
-            </TabsContent>
 
             <TabsContent value="chat" className="flex-1 overflow-hidden px-1 pb-3">
               <ChatPanel sessionId={session.id} userId={currentUserId} isTutor={isTutor} />
@@ -1127,69 +1157,6 @@ function PeoplePanel({
               ))}
             </ul>
           </>
-        )}
-      </ScrollArea>
-    </div>
-  );
-}
-
-/* --------------------------- Summary tab (AI) ------------------------- */
-function SummaryPanel({ sessionId, isTutor }: { sessionId: string; isTutor: boolean }) {
-  const generate = useServerFn(generateSessionSummary);
-  const [loading, setLoading] = useState(false);
-  const [summary, setSummary] = useState<{ summary: string; key_points: string[]; confused_topics: string[] } | null>(null);
-
-  useEffect(() => {
-    supabase.from("ai_session_summaries").select("summary, key_points, confused_topics").eq("session_id", sessionId).maybeSingle()
-      .then(({ data }) => { if (data) setSummary(data); });
-  }, [sessionId]);
-
-  const onGen = async () => {
-    setLoading(true);
-    try {
-      const out = await generate({ data: { sessionId } });
-      setSummary(out);
-      toast.success("Summary ready");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to generate");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 text-sm font-semibold"><Sparkles className="h-3.5 w-3.5 text-primary" /> Session intel</h3>
-        {isTutor && (
-          <Button size="sm" variant="outline" className="rounded-full" onClick={onGen} disabled={loading}>
-            {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <><Wand2 className="mr-1 h-3.5 w-3.5" />{summary ? "Regenerate" : "Generate AI summary"}</>}
-          </Button>
-        )}
-      </div>
-      <ScrollArea className="flex-1">
-        {!summary ? (
-          <p className="py-10 text-center text-xs text-muted-foreground">No summary yet. {isTutor ? "Generate one after the session." : "The tutor will generate one."}</p>
-        ) : (
-          <div className="space-y-4 text-sm">
-            <p className="leading-relaxed text-muted-foreground">{summary.summary}</p>
-            {summary.key_points.length > 0 && (
-              <div>
-                <h4 className="mb-1 text-xs font-semibold uppercase text-primary">Key points</h4>
-                <ul className="space-y-1 text-sm">
-                  {summary.key_points.map((k, i) => <li key={i}>• {k}</li>)}
-                </ul>
-              </div>
-            )}
-            {summary.confused_topics.length > 0 && (
-              <div>
-                <h4 className="mb-1 text-xs font-semibold uppercase text-amber-600">Topics learners struggled with</h4>
-                <ul className="space-y-1 text-sm">
-                  {summary.confused_topics.map((k, i) => <li key={i}>• {k}</li>)}
-                </ul>
-              </div>
-            )}
-          </div>
         )}
       </ScrollArea>
     </div>

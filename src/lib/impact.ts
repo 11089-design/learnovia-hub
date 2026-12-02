@@ -1,3 +1,5 @@
+import { addMonths } from "date-fns";
+
 export const IMPACT_LEVELS = [
   { hours: 5, level: "First Steps", certificate: "Volunteer Participation Certificate" },
   { hours: 15, level: "Learning Contributor", certificate: "Bronze Impact Certificate" },
@@ -6,6 +8,7 @@ export const IMPACT_LEVELS = [
   { hours: 100, level: "Community Champion", certificate: "Excellence in Volunteering Certificate" },
   { hours: 200, level: "Impact Ambassador", certificate: "Outstanding Community Impact Certificate" },
 ] as const;
+export const PREPARATION_MAX_HOURS = 0.5;
 
 export type ImpactContribution = {
   activity_kind: string;
@@ -36,6 +39,10 @@ export function getImpactProgress(hours: number) {
   };
 }
 
+export function isValidPreparationHours(hours: number) {
+  return Number.isFinite(hours) && hours > 0 && hours <= PREPARATION_MAX_HOURS;
+}
+
 export function getImpactAchievements(
   contributions: ImpactContribution[],
   totalLearners: number,
@@ -55,9 +62,11 @@ export function getImpactAchievements(
 
   const dates = contributions.flatMap((item) => [item.started_at, item.ended_at])
     .filter((date): date is string => Boolean(date))
-    .map((date) => new Date(date).getTime())
-    .filter(Number.isFinite);
-  if (dates.length > 1 && Math.max(...dates) - Math.min(...dates) >= 90 * 24 * 60 * 60 * 1000) {
+    .map((date) => new Date(date))
+    .filter((date) => Number.isFinite(date.getTime()));
+  const firstDate = dates.length ? new Date(Math.min(...dates.map((date) => date.getTime()))) : null;
+  const lastDate = dates.length ? new Date(Math.max(...dates.map((date) => date.getTime()))) : null;
+  if (firstDate && lastDate && lastDate >= addMonths(firstDate, 3)) {
     achievements.push({ key: "consistent-contributor", name: "Consistent Contributor", detail: "Contributed over at least three months." });
   }
   if (contributions.some((item) => item.activity_kind === "initiative")) {

@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { getImpactAchievements, getImpactProgress, IMPACT_LEVELS, type ImpactContribution } from "@/lib/impact";
+import { getImpactAchievements, getImpactProgress, IMPACT_LEVELS, isValidPreparationHours, PREPARATION_MAX_HOURS, type ImpactContribution } from "@/lib/impact";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -73,7 +73,7 @@ export function ImpactCertificates({ userId }: { userId: string }) {
       toast.error("Add the activity details and a valid number of hours.");
       return;
     }
-    if (kind === "preparation" && (!relatedSessionId || parsedHours > 0.5)) {
+    if (kind === "preparation" && (!relatedSessionId || !isValidPreparationHours(parsedHours))) {
       toast.error("Choose a completed session. Preparation is limited to 30 minutes per session.");
       return;
     }
@@ -219,7 +219,7 @@ export function ImpactCertificates({ userId }: { userId: string }) {
               )}
               <div className="space-y-2"><Label htmlFor="impact-title-input">Activity name</Label><Input id="impact-title-input" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} required placeholder="What did you contribute?" /></div>
               <div className="space-y-2"><Label htmlFor="impact-subject">Subject or skill</Label><Input id="impact-subject" value={subject} onChange={(event) => setSubject(event.target.value)} maxLength={80} required placeholder="e.g. Mathematics, English, coding" /></div>
-              <div className="space-y-2"><Label htmlFor="impact-hours">Hours contributed</Label><Input id="impact-hours" type="number" min="0.01" max={kind === "preparation" ? 0.5 : 24} step="0.01" value={hours} onChange={(event) => setHours(event.target.value)} required /><p className="text-xs text-muted-foreground">Requested hours are reviewed before they count.</p></div>
+              <div className="space-y-2"><Label htmlFor="impact-hours">Hours contributed</Label><Input id="impact-hours" type="number" min="0.01" max={kind === "preparation" ? PREPARATION_MAX_HOURS : 24} step="0.01" value={hours} onChange={(event) => setHours(event.target.value)} required /><p className="text-xs text-muted-foreground">Requested hours are reviewed before they count.</p></div>
               <div className="space-y-2"><Label htmlFor="impact-learners">Learners supported</Label><Input id="impact-learners" type="number" min="0" step="1" value={learners} onChange={(event) => setLearners(event.target.value)} required /></div>
               <div className="space-y-2 sm:col-span-2"><Label htmlFor="impact-description">What happened?</Label><Textarea id="impact-description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={1600} required placeholder="Describe your contribution and how it can be verified." /></div>
               {kind !== "preparation" && <div className="space-y-2 sm:col-span-2"><Label htmlFor="impact-countries">Countries supported, if relevant</Label><Input id="impact-countries" value={countries} onChange={(event) => setCountries(event.target.value)} placeholder="Separate countries with commas" /></div>}
