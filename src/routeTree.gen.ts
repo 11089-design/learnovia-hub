@@ -27,6 +27,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedStudyPlanRouteImport } from './routes/_authenticated/study-plan'
 import { Route as AuthenticatedVerifyRouteImport } from './routes/_authenticated/verify'
+import { Route as CertificateVerificationCodeRouteImport } from './routes/certificate.$verificationCode'
 import { Route as AuthenticatedCommunitiesSlugRouteImport } from './routes/_authenticated/communities/$slug'
 import { Route as AuthenticatedCommunitiesNewRouteImport } from './routes/_authenticated/communities/new'
 import { Route as AuthenticatedCoursesSlugRouteImport } from './routes/_authenticated/courses/$slug'
@@ -129,6 +130,12 @@ const AuthenticatedVerifyRoute = AuthenticatedVerifyRouteImport.update({
   path: '/verify',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const CertificateVerificationCodeRoute =
+  CertificateVerificationCodeRouteImport.update({
+    id: '/certificate/$verificationCode',
+    path: '/certificate/$verificationCode',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedCommunitiesSlugRoute =
   AuthenticatedCommunitiesSlugRouteImport.update({
     id: '/communities/$slug',
@@ -213,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/verify': typeof AuthenticatedVerifyRoute
+  '/certificate/$verificationCode': typeof CertificateVerificationCodeRoute
   '/communities/$slug': typeof AuthenticatedCommunitiesSlugRoute
   '/communities/new': typeof AuthenticatedCommunitiesNewRoute
   '/courses/$slug': typeof AuthenticatedCoursesSlugRoute
@@ -243,6 +251,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/verify': typeof AuthenticatedVerifyRoute
+  '/certificate/$verificationCode': typeof CertificateVerificationCodeRoute
   '/communities/$slug': typeof AuthenticatedCommunitiesSlugRoute
   '/communities/new': typeof AuthenticatedCommunitiesNewRoute
   '/courses/$slug': typeof AuthenticatedCoursesSlugRoute
@@ -275,6 +284,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/study-plan': typeof AuthenticatedStudyPlanRoute
   '/_authenticated/verify': typeof AuthenticatedVerifyRoute
+  '/certificate/$verificationCode': typeof CertificateVerificationCodeRoute
   '/_authenticated/communities/$slug': typeof AuthenticatedCommunitiesSlugRoute
   '/_authenticated/communities/new': typeof AuthenticatedCommunitiesNewRoute
   '/_authenticated/courses/$slug': typeof AuthenticatedCoursesSlugRoute
@@ -307,6 +317,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/study-plan'
     | '/verify'
+    | '/certificate/$verificationCode'
     | '/communities/$slug'
     | '/communities/new'
     | '/courses/$slug'
@@ -337,6 +348,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/study-plan'
     | '/verify'
+    | '/certificate/$verificationCode'
     | '/communities/$slug'
     | '/communities/new'
     | '/courses/$slug'
@@ -368,6 +380,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/study-plan'
     | '/_authenticated/verify'
+    | '/certificate/$verificationCode'
     | '/_authenticated/communities/$slug'
     | '/_authenticated/communities/new'
     | '/_authenticated/courses/$slug'
@@ -393,6 +406,7 @@ export interface RootRouteChildren {
   SafetyRoute: typeof SafetyRoute
   TrainingRoute: typeof TrainingRoute
   WorkshopsRoute: typeof WorkshopsRoute
+  CertificateVerificationCodeRoute: typeof CertificateVerificationCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -522,6 +536,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/verify'
       preLoaderRoute: typeof AuthenticatedVerifyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/certificate/$verificationCode': {
+      id: '/certificate/$verificationCode'
+      path: '/certificate/$verificationCode'
+      fullPath: '/certificate/$verificationCode'
+      preLoaderRoute: typeof CertificateVerificationCodeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/communities/$slug': {
       id: '/_authenticated/communities/$slug'
@@ -663,6 +684,7 @@ const rootRouteChildren: RootRouteChildren = {
   SafetyRoute: SafetyRoute,
   TrainingRoute: TrainingRoute,
   WorkshopsRoute: WorkshopsRoute,
+  CertificateVerificationCodeRoute: CertificateVerificationCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

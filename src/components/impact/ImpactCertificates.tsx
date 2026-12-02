@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { Award, BadgeCheck, BookOpen, Download, Globe2, HeartHandshake, Loader2, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -66,7 +67,7 @@ export function ImpactCertificates({ userId }: { userId: string }) {
   const preparationSession = completedSessions.find((session) => session.id === relatedSessionId);
   const parsedHours = Number(hours);
 
-  const submitContribution = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submitContribution = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!title.trim() || !description.trim() || !subject.trim() || !Number.isFinite(parsedHours) || parsedHours <= 0) {
       toast.error("Add the activity details and a valid number of hours.");
