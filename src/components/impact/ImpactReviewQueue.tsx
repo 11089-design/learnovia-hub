@@ -53,7 +53,7 @@ export function ImpactReviewQueue() {
       _verified_learners: verifiedLearners,
       _subject: verifiedSubject,
       _countries: verifiedCountries,
-      _review_note: reviewNote || null,
+      _review_note: reviewNote || undefined,
     });
     setWorkingId(null);
     if (error) {

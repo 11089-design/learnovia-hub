@@ -5,7 +5,7 @@ import type { Database } from "@/integrations/supabase/types";
 type Certificate = Database["public"]["Tables"]["impact_certificates"]["Row"];
 
 function safeText(value: string) {
-  return value.replace(/[^\x20-\xFF]/g, "?").replace(/\s+/g, " ").trim();
+  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e\xa0-\xff]/g, "?").replace(/\s+/g, " ").trim();
 }
 
 export async function makeImpactCertificatePdf(certificate: Certificate, verificationUrl: string) {
@@ -13,7 +13,7 @@ export async function makeImpactCertificatePdf(certificate: Certificate, verific
   const page = pdf.addPage([842, 595]);
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const script = await pdf.embedFont(StandardFonts.TimesItalic);
+  const script = await pdf.embedFont(StandardFonts.TimesRomanItalic);
   const ink = rgb(0.12, 0.16, 0.25);
   const muted = rgb(0.36, 0.4, 0.48);
   const accent = rgb(0.34, 0.31, 0.68);

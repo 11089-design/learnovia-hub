@@ -166,7 +166,7 @@ export function SessionRoom({
           session_id: session.id,
           user_id: currentUserId,
           role: "student",
-          joined_at: joinedAt,
+          room_joined_at: joinedAt,
           anonymous_name: useAnon ? anonName : null,
           left_at: null,
         },

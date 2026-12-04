@@ -22,6 +22,13 @@
       "when": 1796300297203,
       "tag": "0002_secure_session_attendance_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796401188640,
+      "tag": "0003_record_room_arrival_for_learner_counts",
+      "breakpoints": true
     }
   ]
 }

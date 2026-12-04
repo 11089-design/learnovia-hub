@@ -1054,6 +1054,7 @@ export type Database = {
           muted: boolean
           removed: boolean
           role: Database["public"]["Enums"]["participant_role"]
+          room_joined_at: string | null
           session_id: string
           user_id: string
         }
@@ -1067,6 +1068,7 @@ export type Database = {
           muted?: boolean
           removed?: boolean
           role?: Database["public"]["Enums"]["participant_role"]
+          room_joined_at?: string | null
           session_id: string
           user_id: string
         }
@@ -1079,6 +1081,7 @@ export type Database = {
           muted?: boolean
           removed?: boolean
           role?: Database["public"]["Enums"]["participant_role"]
+          room_joined_at?: string | null
           session_id?: string
           user_id?: string
         }
