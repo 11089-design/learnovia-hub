@@ -29,6 +29,13 @@
       "when": 1796401188640,
       "tag": "0003_record_room_arrival_for_learner_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796730664279,
+      "tag": "0004_tighten_impact_certificate_access",
+      "breakpoints": true
     }
   ]
 }
